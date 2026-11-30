@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Explore Duniya 2.0 — Travel far, travel happy{% endblock %}
+
+{% block content %}
+<!-- =============================== HERO =============================== -->
+<section class="hero">
+  <div class="hero-copy reveal">
+    <span class="pill">✨ 2.0 — now with an AI travel buddy & instant e-receipts</span>
+
+    <h1 class="hero-h1">
+      Explore the
+      <span class="grad">whole duniya</span>
+      <span class="hero-line3">one trip at a time.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Handpicked tour packages across India and beyond — transparent per-person pricing,
+      live availability and a receipt in your inbox the second you confirm.
+    </p>
+
+    <div class="hero-cta">
+      <a href="{{ url_for('packages_page') }}" class="btn btn-primary btn-lg">
+        Explore packages <span class="btn-ico">→</span>
+      </a>
+      <a href="#how" class="btn btn-ghost btn-lg">How it works</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hstat"><b class="count" data-to="{{ stats.packages }}">0</b><span>tour packages</span></div>
+      <div class="hstat"><b class="count" data-to="{{ stats.users }}">0</b><span>happy travellers</span></div>
+      <div class="hstat"><b class="count" data-to="4.9" data-dec="1">0</b><span>avg. rating ★</span></div>
+    </div>
+  </div>
+
+  <div class="hero-art reveal" data-d="150">
+    <div class="art-glow"></div>
+
+    <div class="fly-card fc-1">
+      <span class="fc-ico">🏔️</span>
+      <div><b>Kashmir Paradise</b><span>6 days · ₹18,999</span></div>
+      <em>★ 4.9</em>
+    </div>
+
+    <div class="fly-card fc-2">
+      <span class="fc-ico">🌴</span>
+      <div><b>Bali Bliss</b><span>6 days · ₹54,999</span></div>
+      <em>★ 4.8</em>
+    </div>
+
+    <div class="fly-card fc-3">
+      <span class="fc-ico">✉️</span>
+      <div><b>Receipt sent</b><span>booking confirmed instantly</span></div>
+      <em>✅</em>
+    </div>
+
+    <div class="art-main">
+      <div class="art-emoji">🧳</div>
+      <div class="art-ring"></div>
+      <div class="art-badge">🌍 25+ destinations</div>
+    </div>
+
+    <span class="art-dot d1"></span><span class="art-dot d2"></span>
+    <span class="art-dot d3"></span><span class="art-dot d4"></span>
+  </div>
+</section>
+
+<!-- ============================== MARQUEE ============================= -->
+<div class="marquee reveal">
+  <div class="marquee-track">
+    <span>🏔️ Kashmir</span><span>🛶 Kerala</span><span>🏰 Rajasthan</span><span>🏍️ Ladakh</span>
+    <span>🏖️ Goa</span><span>⛷️ Manali</span><span>🌴 Bali</span><span>🚂 Switzerland</span>
+    <span>🏔️ Kashmir</span><span>🛶 Kerala</span><span>🏰 Rajasthan</span><span>🏍️ Ladakh</span>
+    <span>🏖️ Goa</span><span>⛷️ Manali</span><span>🌴 Bali</span><span>🚂 Switzerland</span>
+  </div>
+</div>
+
+<!-- =========================== FEATURED ============================== -->
+<section class="wrap">
+  <div class="sec-head reveal">
+    <span class="kicker">Trending right now</span>
+    <h2>Handpicked <span class="grad">getaways</span></h2>
+    <p>Every package is all-inclusive: stays, transfers and meals — no hidden charges.</p>
+  </div>
+
+  <div class="grid">
+    {% for p in featured %}
+    <article class="card pkg reveal" data-d="{{ loop.index0 * 90 }}" data-theme="{{ p['theme'] }}">
+      <div class="pkg-art"><span class="pkg-emoji">{{ p['emoji'] }}</span>
+        <span class="pkg-country">{{ p['country'] }}</span></div>
+      <div class="pkg-body">
+        <div class="pkg-top">
+          <h3>{{ p['name'] }}</h3>
+          <span class="rating">★ 4.{{ loop.index + 6 }}</span>
+        </div>
+        <p class="pkg-loc">📍 {{ p['location'] }}</p>
+        <p class="pkg-desc">{{ p['description'] }}</p>
+        <div class="pkg-meta">
+          <span>🗓️ {{ p['duration'] }}</span>
+          <span>🌤️ {{ p['best_time'] }}</span>
+        </div>
+        <div class="pkg-foot">
+          <div class="price"><small>₹</small>{{ "{:,}".format(p['price_per_person']) }}<i>/person</i></div>
+          <button class="btn btn-primary btn-sm book-btn"
+                  data-id="{{ p['id'] }}"
+                  data-name="{{ p['name'] }}"
+                  data-emoji="{{ p['emoji'] }}"
+                  data-loc="{{ p['location'] }}"
+                  data-price="{{ p['price_per_person'] }}">Book now</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="center reveal">
+    <a href="{{ url_for('packages_page') }}" class="btn btn-ghost btn-lg">See all {{ stats.packages }} packages →</a>
+  </div>
+</section>
+
+<!-- ============================== WHY ================================ -->
+<section class="wrap" id="why">
+  <div class="sec-head reveal">
+    <span class="kicker">Why Explore Duniya</span>
+    <h2>Built different, <span class="grad">travelled better</span></h2>
+  </div>
+
+  <div class="feat-grid">
+    <div class="card feat reveal"><span class="f-ico">⚡</span>
+      <h3>Instant confirmation</h3><p>Confirm a trip and get your booking reference on screen immediately — no waiting.</p></div>
+    <div class="card feat reveal" data-d="80"><span class="f-ico">✉️</span>
+      <h3>Emailed receipts</h3><p>A styled receipt with your reference, dates and total lands in your registered inbox.</p></div>
+    <div class="card feat reveal" data-d="160"><span class="f-ico">🔑</span>
+      <h3>One email = one identity</h3><p>Every detail is unique to your email. One account, one clean booking history.</p></div>
+    <div class="card feat reveal" data-d="240"><span class="f-ico">🤖</span>
+      <h3>AI travel buddy</h3><p>Ask about prices, seasons or cancellations in plain language — answers in a second.</p></div>
+    <div class="card feat reveal" data-d="320"><span class="f-ico">💸</span>
+      <h3>Honest pricing</h3><p>Per-person rate shown up front. Add travellers and watch your total update live.</p></div>
+    <div class="card feat reveal" data-d="400"><span class="f-ico">🛠️</span>
+      <h3>Admin, simplified</h3><p>No separate admin login — a whitelisted email just unlocks the panel after signing in.</p></div>
+  </div>
+</section>
+
+<!-- ============================== HOW ================================ -->
+<section class="wrap" id="how">
+  <div class="sec-head reveal">
+    <span class="kicker">Three easy steps</span>
+    <h2>How it <span class="grad">works</span></h2>
+  </div>
+
+  <ol class="steps">
+    <li class="step reveal"><span class="step-n">1</span>
+      <span class="step-ico">🔑</span>
+      <h3>Create your account</h3>
+      <p>Sign up with your email — it becomes your unique key for everything on the site.</p></li>
+    <li class="step reveal" data-d="120"><span class="step-n">2</span>
+      <span class="step-ico">🗺️</span>
+      <h3>Pick a package</h3>
+      <p>Browse destinations, check the price per person and pick your travel dates.</p></li>
+    <li class="step reveal" data-d="240"><span class="step-n">3</span>
+      <span class="step-ico">🎉</span>
+      <h3>Confirm & get the receipt</h3>
+      <p>Confirm the booking, get a reference code instantly and an e-receipt by email.</p></li>
+  </ol>
+</section>
+
+<!-- ============================== CTA ================================= -->
+<section class="wrap" id="cta">
+  <div class="cta reveal">
+    <div class="cta-obj o1">✈️</div><div class="cta-obj o2">🌴</div><div class="cta-obj o3">🎈</div>
+    <span class="kicker kicker-l">Ready when you are</span>
+    <h2>Your next trip is<br><span class="grad-l">one click away.</span></h2>
+    <p>Join {{ stats.users }} traveller{{ 's' if stats.users != 1 }} already exploring with us.</p>
+    <div class="hero-cta center-cta">
+      <a href="{{ url_for('signup_page') }}" class="btn btn-white btn-lg">Get started free →</a>
+      <a href="{{ url_for('packages_page') }}" class="btn btn-outline-w btn-lg">Browse trips</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Admin — Explore Duniya 2.0{% endblock %}
+
+{% block content %}
+<section class="page-head reveal">
+  <span class="pill">🛠️ admin · whitelisted email</span>
+  <h1>Control <span class="grad">room</span></h1>
+  <p>Signed in as <b>{{ current_user.email }}</b> — no separate admin login, just your regular account.</p>
+</section>
+
+<section class="wrap">
+  <!-- ============================= STATS ============================= -->
+  <div class="admin-stats">
+    <div class="card astat reveal"><span class="a-ico">👥</span>
+      <div><b class="count" data-to="{{ data.totals.users }}">0</b><span>registered users</span></div></div>
+    <div class="card astat reveal" data-d="80"><span class="a-ico">🧳</span>
+      <div><b class="count" data-to="{{ data.totals.packages }}">0</b><span>live packages</span></div></div>
+    <div class="card astat reveal" data-d="160"><span class="a-ico">📅</span>
+      <div><b class="count" data-to="{{ data.totals.bookings }}">0</b><span>total bookings</span></div></div>
+    <div class="card astat reveal" data-d="240"><span class="a-ico">💰</span>
+      <div><b>₹{{ "{:,}".format(data.totals.revenue) }}</b><span>confirmed value</span></div></div>
+  </div>
+
+  <!-- ============================= TABS ============================== -->
+  <div class="tabs reveal" id="adminTabs">
+    <button class="tab on" data-tab="packages">🧳 Packages</button>
+    <button class="tab" data-tab="bookings">📅 Bookings</button>
+    <button class="tab" data-tab="users">👥 Users</button>
+    <button class="btn btn-primary btn-sm tab-add" id="addPkgBtn">+ Add package</button>
+  </div>
+
+  <!-- =========================== PACKAGES ============================ -->
+  <div class="tab-panel on" data-panel="packages">
+    <div class="table-wrap card">
+      <table class="tbl">
+        <thead><tr><th>Package</th><th>Region</th><th>Duration</th><th>Price</th><th>Bookings</th><th></th></tr></thead>
+        <tbody>
+          {% set counts = {} %}
+          {% for b in data.bookings %}
+            {% if counts.update({b.package_id: counts.get(b.package_id, 0) + 1}) %}{% endif %}
+          {% endfor %}
+          {% for p in data.packages %}
+          <tr>
+            <td class="t-name"><span class="t-emoji">{{ p['emoji'] }}</span>
+              <div><b>{{ p['name'] }}</b><small>{{ p['location'] }}</small></div></td>
+            <td><span class="tag">{{ p['country'] }}</span></td>
+            <td>{{ p['duration'] }}</td>
+            <td class="t-price">₹{{ "{:,}".format(p['price_per_person']) }}</td>
+            <td>{{ counts.get(p['id'], 0) }}</td>
+            <td class="t-act">
+              <button class="btn btn-danger btn-xs pkg-del" data-id="{{ p['id'] }}" data-name="{{ p['name'] }}">Delete</button>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="t-empty">No packages yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- =========================== BOOKINGS ============================ -->
+  <div class="tab-panel" data-panel="bookings">
+    <div class="table-wrap card">
+      <table class="tbl">
+        <thead><tr><th>Ref</th><th>Traveller</th><th>Package</th><th>Date</th><th>Pax</th><th>Amount</th><th>Receipt</th><th></th></tr></thead>
+        <tbody>
+          {% for b in data.bookings %}
+          <tr data-bkg="{{ b['id'] }}">
+            <td class="t-code">{{ b['code'] }}</td>
+            <td class="t-name"><div><b>{{ b['user_name'] }}</b><small>{{ b['email'] }}</small></div></td>
+            <td class="t-name"><span class="t-emoji">{{ b['emoji'] }}</span><div><b>{{ b['package_name'] }}</b></div></td>
+            <td>{{ b['travel_date'] }}</td>
+            <td>{{ b['total_travellers'] }}</td>
+            <td class="t-price">₹{{ "{:,}".format(b['total_cost']) }}</td>
+            <td>{% if b['email_status'] == 'sent' %}✅{% elif b['email_status'] == 'simulated' %}📎{% else %}⏳{% endif %}</td>
+            <td class="t-act"><button class="btn btn-danger btn-xs cancel-btn" data-id="{{ b['id'] }}">Cancel</button></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="t-empty">No bookings yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============================= USERS ============================= -->
+  <div class="tab-panel" data-panel="users">
+    <div class="table-wrap card">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Name</th><th>Email (unique key)</th><th>Age</th><th>Joined</th></tr></thead>
+        <tbody>
+          {% for u in data.users %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="t-name"><div><b>{{ u['name'] }}</b></div></td>
+            <td>{{ u['email'] }}
+              {% if u['email'].lower() in config_admin_emails %}<span class="tag tag-adm">admin</span>{% endif %}</td>
+            <td>{{ u['age'] }}</td>
+            <td>{{ u['created_at'] }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="t-empty">No users yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== ADD PACKAGE ========================== -->
+<div class="modal" id="pkgModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-x" data-close aria-label="Close">✕</button>
+    <div class="modal-head"><h3>➕ Add a new package</h3><p>It appears on the site instantly.</p></div>
+
+    <form id="pkgForm" class="bm-form">
+      <div class="fld-row">
+        <label class="fld"><span>Package name *</span><input type="text" id="pName" placeholder="Andaman Islands" required></label>
+        <label class="fld fld-sm"><span>Emoji</span><input type="text" id="pEmoji" value="🏝️" maxlength="4"></label>
+      </div>
+      <div class="fld-row">
+        <label class="fld"><span>Destinations *</span><input type="text" id="pLoc" placeholder="Port Blair · Havelock · Neil" required></label>
+        <label class="fld fld-sm"><span>Region</span>
+          <select id="pCountry"><option>India</option><option>International</option></select></label>
+      </div>
+      <div class="fld-row">
+        <label class="fld fld-sm"><span>Duration *</span><input type="text" id="pDur" placeholder="5 Days / 4 Nights" required></label>
+        <label class="fld fld-sm"><span>Price / person *</span><input type="number" id="pPrice" placeholder="16999" min="1" required></label>
+        <label class="fld fld-sm"><span>Best time</span><input type="text" id="pTime" placeholder="Nov - Feb"></label>
+      </div>
+      <label class="fld"><span>Description *</span>
+        <textarea id="pDesc" rows="3" placeholder="What's included? What will travellers see?" required></textarea></label>
+
+      <div class="form-err" id="pErr" hidden></div>
+      <button class="btn btn-primary btn-block" type="submit">Save package <span class="btn-ico">→</span></button>
+    </form>
+  </div>
+</div>
+{% endblock %}

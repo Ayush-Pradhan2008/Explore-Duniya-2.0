@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Login — Explore Duniya 2.0{% endblock %}
+
+{% block content %}
+<section class="auth reveal">
+  <div class="auth-side">
+    <span class="pill">🔑 one email, one identity</span>
+    <h1>Welcome <span class="grad">back</span></h1>
+    <p class="auth-lead">Log in with the email your account was created on — every booking,
+       receipt and detail hangs off it.</p>
+
+    <ul class="auth-points">
+      <li><span>🛠️</span> <div><b>Admins just log in here</b>
+          <p>No separate admin page — a whitelisted email automatically unlocks the admin menu.</p></div></li>
+      <li><span>✉️</span> <div><b>Receipts to your inbox</b>
+          <p>Each booking mails a confirmation with its reference code.</p></div></li>
+      <li><span>🔒</span> <div><b>Hashed passwords</b>
+          <p>Your password is never stored in plain text.</p></div></li>
+    </ul>
+
+    <div class="auth-hint">New here? <a href="{{ url_for('signup_page') }}">Create an account</a></div>
+  </div>
+
+  <div class="auth-card card">
+    <form id="loginForm" class="auth-form" novalidate>
+      <h2>Log in</h2>
+      <p class="auth-sub">Enter your registered details</p>
+
+      <label class="fld">
+        <span>Email</span>
+        <input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email" required>
+      </label>
+
+      <label class="fld">
+        <span>Password</span>
+        <div class="pw-wrap">
+          <input type="password" id="lPass" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" class="pw-eye" data-eye>👁️</button>
+        </div>
+      </label>
+
+      <div class="form-err" id="lErr" hidden></div>
+
+      <button class="btn btn-primary btn-block" type="submit">Log in <span class="btn-ico">→</span></button>
+
+      <p class="auth-fine">By continuing you agree to our friendly terms. ✌️</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

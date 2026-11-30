@@ -1,0 +1,66 @@
+<div class="modal" id="bookModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-x" data-close aria-label="Close">✕</button>
+
+    <div class="bm-head">
+      <span class="bm-emoji" id="bmEmoji">🧳</span>
+      <div>
+        <h3 id="bmName">Package</h3>
+        <p id="bmLoc">Destination</p>
+      </div>
+      <div class="bm-rate">★ 4.8</div>
+    </div>
+
+    <form id="bookForm" class="bm-form">
+      <label class="fld">
+        <span>Registered email <i>· your unique ID</i></span>
+        <input type="email" id="bmEmail" value="{{ current_user.email if current_user else '' }}"
+               {{ 'readonly' if current_user }} required>
+      </label>
+
+      <div class="fld-row">
+        <label class="fld">
+          <span>Date of travel</span>
+          <input type="date" id="bmDate" min="{{ today }}" value="{{ today }}" required>
+        </label>
+        <label class="fld">
+          <span>Price / person</span>
+          <input type="text" id="bmPrice" value="₹0" readonly>
+        </label>
+      </div>
+
+      <div class="travellers">
+        <span class="trav-title">Who's coming?</span>
+        <div class="trav-row">
+          <div class="counter"><span>👨 Men</span>
+            <div class="cnt-ctl"><button type="button" data-step="-1" data-t="males">−</button>
+              <input type="number" id="males" value="1" min="0" max="60" readonly>
+              <button type="button" data-step="1" data-t="males">+</button></div></div>
+          <div class="counter"><span>👩 Women</span>
+            <div class="cnt-ctl"><button type="button" data-step="-1" data-t="females">−</button>
+              <input type="number" id="females" value="0" min="0" max="60" readonly>
+              <button type="button" data-step="1" data-t="females">+</button></div></div>
+          <div class="counter"><span>🧒 Children</span>
+            <div class="cnt-ctl"><button type="button" data-step="-1" data-t="children">−</button>
+              <input type="number" id="children" value="0" min="0" max="60" readonly>
+              <button type="button" data-step="1" data-t="children">+</button></div></div>
+        </div>
+      </div>
+
+      <div class="bm-total">
+        <div><span>Total travellers</span><b id="bmTrav">1</b></div>
+        <div class="bm-amt"><span>Amount payable</span><b id="bmTotal">₹0</b></div>
+      </div>
+
+      <p class="bm-note">✉️ A receipt with your booking reference is emailed to
+        <b>{{ current_user.email if current_user else 'your registered email' }}</b>.</p>
+
+      <button type="submit" class="btn btn-primary btn-block" id="bmSubmit">
+        Confirm booking <span class="btn-ico">→</span>
+      </button>
+      <p class="bm-login" id="bmLoginMsg" hidden>
+        Please <a href="{{ url_for('login_page') }}">log in</a> first — bookings are tied to your email.
+      </p>
+    </form>
+  </div>
+</div>

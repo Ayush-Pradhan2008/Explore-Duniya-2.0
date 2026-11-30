@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Destinations — Explore Duniya 2.0{% endblock %}
+
+{% block content %}
+<section class="page-head reveal">
+  <span class="pill">🧳 {{ packages|length }} packages live</span>
+  <h1>Pick your next <span class="grad">adventure</span></h1>
+  <p>Filter by region, check the per-person price, then book in one click.</p>
+</section>
+
+<section class="wrap">
+  <div class="filters reveal">
+    <button class="chip-btn on" data-filter="all">🌍 All</button>
+    <button class="chip-btn" data-filter="India">🇮🇳 India</button>
+    <button class="chip-btn" data-filter="International">✈️ International</button>
+    <span class="filters-note">sorted cheapest first</span>
+  </div>
+
+  <div class="grid" id="pkgGrid">
+    {% for p in packages %}
+    <article class="card pkg reveal" data-d="{{ (loop.index0 % 3) * 90 }}"
+             data-country="{{ p['country'] }}" data-theme="{{ p['theme'] }}">
+      <div class="pkg-art">
+        <span class="pkg-emoji">{{ p['emoji'] }}</span>
+        <span class="pkg-country">{{ p['country'] }}</span>
+      </div>
+      <div class="pkg-body">
+        <div class="pkg-top">
+          <h3>{{ p['name'] }}</h3>
+          <span class="rating">★ 4.{{ (loop.index0 % 5) + 5 }}</span>
+        </div>
+        <p class="pkg-loc">📍 {{ p['location'] }}</p>
+        <p class="pkg-desc">{{ p['description'] }}</p>
+        <div class="pkg-meta">
+          <span>🗓️ {{ p['duration'] }}</span>
+          <span>🌤️ {{ p['best_time'] }}</span>
+        </div>
+        <div class="pkg-foot">
+          <div class="price"><small>₹</small>{{ "{:,}".format(p['price_per_person']) }}<i>/person</i></div>
+          <button class="btn btn-primary btn-sm book-btn"
+                  data-id="{{ p['id'] }}"
+                  data-name="{{ p['name'] }}"
+                  data-emoji="{{ p['emoji'] }}"
+                  data-loc="{{ p['location'] }}"
+                  data-price="{{ p['price_per_person'] }}">Book now</button>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <p class="empty">No packages yet — ask an admin to add some.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

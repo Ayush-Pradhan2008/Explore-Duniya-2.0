@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Explore Duniya 2.0{% endblock %}</title>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="description" content="Explore Duniya 2.0 - book tour packages across India and the world, with instant receipts and an AI travel buddy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body data-authed="{{ '1' if current_user else '0' }}">
+<script>window.NEXT_URL = "{{ request.args.get('next', '') }}";</script>
+
+<!-- ===================== animated background scene ===================== -->
+<div class="scene" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+  <span class="blob blob-c"></span>
+  <span class="blob blob-d"></span>
+
+  <span class="orb orb-1">✈️</span>
+  <span class="orb orb-2">🌴</span>
+  <span class="orb orb-3">🎈</span>
+  <span class="orb orb-4">🏔️</span>
+  <span class="orb orb-5">⛵</span>
+  <span class="orb orb-6">🗺️</span>
+  <span class="orb orb-7">🌵</span>
+  <span class="orb orb-8">🧳</span>
+
+  <span class="ring ring-1"></span>
+  <span class="ring ring-2"></span>
+  <span class="ring ring-3"></span>
+</div>
+
+<!-- ============================== nav ================================ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark">🧭</span>
+      <span class="brand-text">Explore <b>Duniya</b><i>2.0</i></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}on{% endif %}">Home</a>
+      <a href="{{ url_for('packages_page') }}" class="{% if request.endpoint == 'packages_page' %}on{% endif %}">Destinations</a>
+      {% if current_user %}
+        <a href="{{ url_for('bookings_page') }}" class="{% if request.endpoint == 'bookings_page' %}on{% endif %}">My Bookings</a>
+        {% if is_admin %}
+          <a href="{{ url_for('admin_page') }}" class="admin-link {% if request.endpoint == 'admin_page' %}on{% endif %}">🛠️ Admin</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+
+    <div class="nav-auth">
+      {% if current_user %}
+        <span class="who" title="{{ current_user['email'] }}">
+          <span class="who-dot"></span>{{ current_user['name'].split(' ')[0] }}
+        </span>
+        <button class="btn btn-ghost" id="logoutBtn">Logout</button>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('login_page') }}">Login</a>
+        <a class="btn btn-primary" href="{{ url_for('signup_page') }}">Sign up</a>
+      {% endif %}
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>{% block content %}{% endblock %}</main>
+
+<!-- ============================== footer ============================= -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="f-col f-brand">
+      <div class="brand"><span class="brand-mark">🧭</span>
+        <span class="brand-text">Explore <b>Duniya</b><i>2.0</i></span></div>
+      <p>Travel far, travel happy. Curated tour packages across India and beyond —
+         booked in under a minute.</p>
+      <div class="f-social">
+        <a href="#" aria-label="Instagram">📸</a>
+        <a href="#" aria-label="X">🐦</a>
+        <a href="#" aria-label="YouTube">▶️</a>
+      </div>
+    </div>
+
+    <div class="f-col">
+      <h5>Explore</h5>
+      <a href="{{ url_for('packages_page') }}">All destinations</a>
+      <a href="{{ url_for('packages_page') }}">India tours</a>
+      <a href="{{ url_for('packages_page') }}">International</a>
+      <a href="{{ url_for('bookings_page') }}">My bookings</a>
+    </div>
+
+    <div class="f-col">
+      <h5>Company</h5>
+      <a href="{{ url_for('index') }}#how">How it works</a>
+      <a href="{{ url_for('index') }}#why">Why us</a>
+      <a href="{{ url_for('index') }}#cta">Contact</a>
+      <a href="{{ url_for('login_page') }}">Sign in</a>
+    </div>
+
+    <div class="f-col f-mail">
+      <h5>Receipts</h5>
+      <p class="f-note">
+        {% if smtp_status.ready %}
+          ✅ Live SMTP — receipts are emailed from <b>{{ smtp_status.from }}</b>
+        {% else %}
+          📧 Booking receipts go to your registered email.
+          <span class="chip chip-warn">simulated until SMTP is configured</span>
+        {% endif %}
+      </p>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('signup_page') }}">Create free account</a>
+    </div>
+  </div>
+  <div class="f-base">
+    <span>© {{ now_year }} Explore Duniya 2.0 — built with Flask, SQLite & ☕</span>
+    <span>Your email is your unique identity here. 🔑</span>
+  </div>
+</footer>
+
+<!-- =========================== toast stack ============================ -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<!-- ============================ chat buddy ============================ -->
+<button class="buddy-btn" id="buddyBtn" aria-label="Open travel buddy">
+  <span class="buddy-emoji">🤖</span>
+  <span class="buddy-ping"></span>
+</button>
+
+<section class="buddy" id="buddy" aria-label="AI travel buddy">
+  <header class="buddy-head">
+    <div class="buddy-ava">🤖</div>
+    <div class="buddy-id">
+      <b>Travel Buddy</b>
+      <span><i class="live"></i> online · answers instantly</span>
+    </div>
+    <button class="buddy-x" id="buddyClose" aria-label="Close">✕</button>
+  </header>
+
+  <div class="buddy-log" id="buddyLog"></div>
+
+  <div class="buddy-chips" id="buddyChips"></div>
+
+  <form class="buddy-form" id="buddyForm">
+    <input type="text" id="buddyInput" placeholder="Ask about packages, prices, bookings…" autocomplete="off">
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<!-- ========================= booking dialog ========================== -->
+{% include "_book_modal.html" %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

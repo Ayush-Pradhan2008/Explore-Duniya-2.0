@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — Explore Duniya 2.0{% endblock %}
+
+{% block content %}
+<section class="page-head reveal">
+  <span class="pill">📋 your travel desk</span>
+  <h1>My <span class="grad">bookings</span></h1>
+  <p>Everything booked against <b>{{ current_user.email }}</b> — cancel any time.</p>
+</section>
+
+<section class="wrap">
+  <div class="bkg-list">
+    {% for b in bookings %}
+    <article class="card bkg reveal" data-id="{{ b['id'] }}" data-d="{{ loop.index0 * 70 }}">
+      <div class="bkg-art" data-theme="{{ loop.index0 % 6 }}"><span>{{ b['emoji'] }}</span></div>
+
+      <div class="bkg-main">
+        <div class="bkg-top">
+          <h3>{{ b['package_name'] }}</h3>
+          <span class="status status-{{ b['status'] }}">{{ b['status'] }}</span>
+        </div>
+        <p class="pkg-loc">📍 {{ b['location'] }} · 🗓️ {{ b['duration'] }}</p>
+        <div class="bkg-meta">
+          <span><b>Ref</b> {{ b['code'] }}</span>
+          <span><b>Travel</b> {{ b['travel_date'] }}</span>
+          <span><b>Travellers</b> {{ b['total_travellers'] }}</span>
+          <span><b>Paid</b> ₹{{ "{:,}".format(b['total_cost']) }}</span>
+          <span><b>Receipt</b>
+            {% if b['email_status'] == 'sent' %}✅ emailed{% elif b['email_status'] == 'simulated' %}📎 simulated{% else %}⏳ {{ b['email_status'] }}{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="bkg-act">
+        <button class="btn btn-danger btn-sm cancel-btn">Cancel booking</button>
+      </div>
+    </article>
+    {% else %}
+    <div class="card empty-state reveal">
+      <span class="empty-ico">🧳</span>
+      <h3>No trips booked yet</h3>
+      <p>Your future adventures will show up here — with their reference codes and receipts.</p>
+      <a href="{{ url_for('packages_page') }}" class="btn btn-primary">Browse destinations →</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

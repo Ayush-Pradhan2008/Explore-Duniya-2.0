@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Sign up — Explore Duniya 2.0{% endblock %}
+
+{% block content %}
+<section class="auth reveal">
+  <div class="auth-side">
+    <span class="pill">✨ takes 30 seconds</span>
+    <h1>Create your <span class="grad">account</span></h1>
+    <p class="auth-lead">Your email becomes your unique ID — one account, one booking
+       history, zero confusion.</p>
+
+    <ul class="auth-points">
+      <li><span>🔑</span> <div><b>Uniquely yours</b>
+          <p>Emails are unique, so no two accounts can ever share a booking trail.</p></div></li>
+      <li><span>🎁</span> <div><b>Instant access</b>
+          <p>You're logged in the moment you sign up — start booking right away.</p></div></li>
+      <li><span>🤖</span> <div><b>AI buddy included</b>
+          <p>Our travel bot can suggest packages the second you're in.</p></div></li>
+    </ul>
+
+    <div class="auth-hint">Already registered? <a href="{{ url_for('login_page') }}">Log in</a></div>
+  </div>
+
+  <div class="auth-card card">
+    <form id="signupForm" class="auth-form" novalidate>
+      <h2>Sign up</h2>
+      <p class="auth-sub">All fields are required</p>
+
+      <div class="fld-row">
+        <label class="fld"><span>Full name</span>
+          <input type="text" id="sName" placeholder="Ayush Pradhan" autocomplete="name" required></label>
+        <label class="fld fld-age"><span>Age</span>
+          <input type="number" id="sAge" placeholder="18" min="5" max="120" required></label>
+      </div>
+
+      <label class="fld"><span>Email <i>· becomes your unique ID</i></span>
+        <input type="email" id="sEmail" placeholder="you@example.com" autocomplete="email" required></label>
+
+      <div class="fld-row">
+        <label class="fld"><span>Password</span>
+          <div class="pw-wrap">
+            <input type="password" id="sPass" placeholder="min. 6 characters" autocomplete="new-password" required>
+            <button type="button" class="pw-eye" data-eye>👁️</button>
+          </div></label>
+        <label class="fld"><span>Confirm</span>
+          <input type="password" id="sConfirm" placeholder="repeat it" autocomplete="new-password" required></label>
+      </div>
+
+      <div class="meter" aria-hidden="true">
+        <span class="meter-bar" id="pwMeter"></span>
+        <em id="pwLabel">password strength</em>
+      </div>
+
+      <div class="form-err" id="sErr" hidden></div>
+
+      <button class="btn btn-primary btn-block" type="submit">Create account <span class="btn-ico">→</span></button>
+
+      <p class="auth-fine">No spam, ever — only booking receipts. 📧</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

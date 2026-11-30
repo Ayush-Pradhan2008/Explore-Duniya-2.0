@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — Explore Duniya 2.0{% endblock %}
+
+{% block content %}
+<section class="wrap">
+  <div class="card empty-state reveal err-state">
+    <span class="empty-ico">{{ code }}</span>
+    <h1>{{ title or 'Page not found' }}</h1>
+    <p>
+      {% if code == 403 %}
+        Your email isn't on the admin whitelist, so this area stays locked.
+        Log in with a whitelisted email to reach it.
+      {% else %}
+        The page you were looking for wandered off the map.
+      {% endif %}
+    </p>
+    <div class="hero-cta center-cta">
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Back home →</a>
+      <a href="{{ url_for('packages_page') }}" class="btn btn-ghost">Browse packages</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
