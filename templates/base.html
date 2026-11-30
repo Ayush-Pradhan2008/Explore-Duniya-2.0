@@ -10,6 +10,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>
+  /* apply saved theme before first paint — no flash */
+  try { document.documentElement.dataset.theme = localStorage.getItem('ed_site_theme') || 'light'; }
+  catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 {% block head %}{% endblock %}
 </head>
 <body data-authed="{{ '1' if current_user else '0' }}">
@@ -56,6 +61,12 @@
     </nav>
 
     <div class="nav-auth">
+      <button class="theme-btn" id="themeBtn" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
       {% if current_user %}
         <span class="who" title="{{ current_user['email'] }}">
           <span class="who-dot"></span>{{ current_user['name'].split(' ')[0] }}

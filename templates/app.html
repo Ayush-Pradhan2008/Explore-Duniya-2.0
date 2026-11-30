@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Explore Duniya — App</title>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Explore Duniya">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<script>
+  /* set theme before first paint — no flash */
+  try { document.documentElement.dataset.theme = localStorage.getItem('ed_theme') || 'light'; }
+  catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============================ app bar ============================ -->
+  <header class="appbar">
+    <div class="wordmark"><span class="mark" aria-hidden="true"></span>Explore Duniya</div>
+    <div class="appbar-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <span class="avatar" id="avatar" hidden></span>
+    </div>
+  </header>
+
+  <!-- ============================= screens ========================== -->
+  <main class="screens" id="screens">
+
+    <!-- ------------------------------- HOME -------------------------- -->
+    <section class="screen on" id="s-home">
+      <div class="head">
+        <p class="eyebrow" id="greeting">Welcome</p>
+        <h1>Where to next</h1>
+        <p class="sub" id="pkgCount">Curated trips, transparent per-person pricing.</p>
+      </div>
+
+      <div class="segmented" id="segmented" role="tablist">
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button class="seg on" data-filter="all" role="tab">All</button>
+        <button class="seg" data-filter="India" role="tab">India</button>
+        <button class="seg" data-filter="International" role="tab">International</button>
+      </div>
+
+      <div class="list" id="pkgList"></div>
+    </section>
+
+    <!-- ------------------------------- TRIPS ------------------------ -->
+    <section class="screen" id="s-trips">
+      <div class="head">
+        <p class="eyebrow">Your itinerary</p>
+        <h1>Trips</h1>
+        <p class="sub" id="tripsSub">Everything booked against your account.</p>
+      </div>
+      <div class="list" id="tripList"></div>
+    </section>
+
+    <!-- ------------------------------- CHAT -------------------------- -->
+    <section class="screen" id="s-chat">
+      <div class="head">
+        <p class="eyebrow">Assistant</p>
+        <h1>Travel desk</h1>
+        <p class="sub">Ask about prices, seasons or your bookings.</p>
+      </div>
+
+      <div class="chat-log" id="chatLog"></div>
+
+      <div class="chips" id="chips"></div>
+
+      <form class="composer" id="chatForm" autocomplete="off">
+        <input type="text" id="chatInput" placeholder="Type a message" aria-label="Message">
+        <button type="submit" class="send" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ------------------------------- ACCOUNT ---------------------- -->
+    <section class="screen" id="s-me">
+      <div class="head">
+        <p class="eyebrow">Profile</p>
+        <h1>Account</h1>
+      </div>
+
+      <div id="meGuest">
+        <div class="segmented" id="authSeg">
+          <span class="seg-pill" aria-hidden="true"></span>
+          <button class="seg on" data-auth="login" role="tab">Log in</button>
+          <button class="seg" data-auth="signup" role="tab">Create account</button>
+        </div>
+
+        <form class="card form" id="loginForm">
+          <label class="field"><span>Email</span>
+            <input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email" required></label>
+          <label class="field"><span>Password</span>
+            <input type="password" id="lPass" placeholder="Your password" autocomplete="current-password" required></label>
+          <p class="err" id="lErr" hidden></p>
+          <button class="btn primary block" type="submit">Continue</button>
+          <p class="fine">Your email is your unique identity on this app.</p>
+        </form>
+
+        <form class="card form" id="signupForm" hidden>
+          <label class="field"><span>Full name</span>
+            <input type="text" id="sName" placeholder="Your name" autocomplete="name" required></label>
+          <div class="row2">
+            <label class="field"><span>Age</span>
+              <input type="number" id="sAge" placeholder="18" min="5" max="120" required></label>
+            <label class="field"><span>Email</span>
+              <input type="email" id="sEmail" placeholder="you@example.com" autocomplete="email" required></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Password</span>
+              <input type="password" id="sPass" placeholder="Min. 6 characters" autocomplete="new-password" required></label>
+            <label class="field"><span>Confirm</span>
+              <input type="password" id="sConfirm" placeholder="Repeat" autocomplete="new-password" required></label>
+          </div>
+          <p class="err" id="sErr" hidden></p>
+          <button class="btn primary block" type="submit">Create account</button>
+        </form>
+      </div>
+
+      <div id="meUser" hidden>
+        <div class="card profile">
+          <span class="avatar big" id="pAvatar"></span>
+          <div><b id="pName"></b><span id="pEmail"></span></div>
+        </div>
+        <div class="card stat-row">
+          <div><b id="pTrips">0</b><span>trips</span></div>
+          <i></i>
+          <div><b id="pSpent">0</b><span>spent</span></div>
+        </div>
+        <div class="actions">
+          <a class="btn ghost block" id="pAdmin" href="/admin" hidden>Manage packages & bookings</a>
+          <button class="btn outline block" id="logoutBtn">Log out</button>
+        </div>
+        <p class="fine center">Signed in as <span id="pSigned"></span></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== tab bar ========================= -->
+  <nav class="tabbar" id="tabbar">
+    <span class="tab-pill" aria-hidden="true"></span>
+    <button class="tab on" data-screen="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1Z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-screen="trips">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3"/></svg>
+      <span>Trips</span>
+    </button>
+    <button class="tab" data-screen="chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/></svg>
+      <span>Desk</span>
+    </button>
+    <button class="tab" data-screen="me">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.4 7.4 0 0 1 14.4 0"/></svg>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- ============================ booking sheet ====================== -->
+  <div class="sheet" id="bookSheet" aria-hidden="true">
+    <div class="scrim" data-close></div>
+    <div class="sheet-body" role="dialog" aria-modal="true">
+      <span class="grabber" aria-hidden="true"></span>
+      <button class="close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <!-- step 1: details -->
+      <div class="pane on" id="paneBook">
+        <div class="pkg-head">
+          <span class="tile" id="bTile">E</span>
+          <div><h2 id="bName">Package</h2><p id="bLoc">Destination</p></div>
+        </div>
+
+        <div class="kv"><span>Duration</span><b id="bDur">—</b></div>
+        <div class="kv"><span>Best time</span><b id="bTime">—</b></div>
+        <div class="kv"><span>Rate</span><b id="bRate">—</b></div>
+
+        <label class="field"><span>Date of travel</span>
+          <input type="date" id="bDate" min="{{ today }}">
+        </label>
+
+        <div class="stepper-row">
+          <div class="stepper"><span>Adults</span>
+            <div class="ctl"><button data-t="adults" data-s="-1" aria-label="less">–</button>
+              <input id="adults" value="1" readonly><button data-t="adults" data-s="1" aria-label="more">+</button></div></div>
+          <div class="stepper"><span>Children</span>
+            <div class="ctl"><button data-t="kids" data-s="-1" aria-label="less">–</button>
+              <input id="kids" value="0" readonly><button data-t="kids" data-s="1" aria-label="more">+</button></div></div>
+        </div>
+
+        <div class="total">
+          <div><span>Travellers</span><b id="bPax">1</b></div>
+          <div class="amt"><span>Total</span><b id="bTotal">₹0</b></div>
+        </div>
+
+        <p class="note">Receipt is sent to <b id="bEmail">your registered email</b>.</p>
+
+        <button class="btn primary block" id="bConfirm">Confirm booking</button>
+        <button class="btn text block" id="bSignIn" hidden>Log in to book</button>
+      </div>
+
+      <!-- step 2: success -->
+      <div class="pane" id="paneDone">
+        <div class="done">
+          <svg class="tick" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24"/>
+            <path d="M15 27l8 8 15-16"/>
+          </svg>
+          <h2>Booking confirmed</h2>
+          <p id="doneMsg">Your trip is locked in.</p>
+        </div>
+        <div class="code" id="doneCode">ED-000000</div>
+        <div class="kv"><span>Package</span><b id="donePkg">—</b></div>
+        <div class="kv"><span>Date</span><b id="doneDate">—</b></div>
+        <div class="kv"><span>Travellers</span><b id="donePax">—</b></div>
+        <div class="kv"><span>Total</span><b id="doneTotal">—</b></div>
+        <div class="kv"><span>Receipt</span><b id="doneMail">—</b></div>
+        <button class="btn ghost block" id="doneTrips">View my trips</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== toast ============================ -->
+  <div class="toasts" id="toasts"></div>
+
+  <!-- =========================== install bar ========================= -->
+  <div class="install" id="installBar" hidden>
+    <div><b>Add to home screen</b><span>Install Explore Duniya as an app</span></div>
+    <button class="btn primary sm" id="installYes">Install</button>
+    <button class="btn text sm" id="installNo">Later</button>
+  </div>
+</div>
+
+<script>
+  window.APP_CFG = {
+    csrf: "{{ csrf_token() }}",
+    authed: {{ 'true' if current_user else 'false' }},
+    admin: {{ 'true' if is_admin else 'false' }},
+    name: {{ (current_user.name if current_user else '')|tojson }},
+    email: {{ (current_user.email if current_user else '')|tojson }},
+    smtp: {{ smtp_status.mode|tojson }}
+  };
+  window.NEXT_URL = "";
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

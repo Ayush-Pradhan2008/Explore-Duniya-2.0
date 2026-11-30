@@ -22,6 +22,28 @@
     return { status: res.status, data };
   }
 
+  /* ------------------------------ theme --------------------------------- */
+  const themeBtn = $("#themeBtn");
+  const THEMES = ["light", "dark"];
+  const currentTheme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("ed_site_theme", t); } catch (e) {}
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      themeBtn.classList.remove("flip");
+      void themeBtn.offsetWidth;         /* restart the animation */
+      themeBtn.classList.add("flip");
+    }
+  }
+  applyTheme(currentTheme());
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark");
+    });
+  }
+
   /* ----------------------------- toasts -------------------------------- */
   const toastWrap = $("#toastWrap");
   function toast(title, message = "", type = "info", icon = "ℹ️") {

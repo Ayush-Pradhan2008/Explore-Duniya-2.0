@@ -97,6 +97,12 @@ def index():
     return render_template("index.html", featured=featured, stats=stats)
 
 
+@app.route("/app")
+def app_page():
+    """Installable mobile app shell (same API, minimal UI)."""
+    return render_template("app.html")
+
+
 @app.route("/packages")
 def packages_page():
     packages = database.get_db().execute(
@@ -168,11 +174,11 @@ def admin_page():
 @app.route("/api/signup", methods=["POST"])
 def api_signup():
     p = request.get_json(silent=True) or {}
-    name = (p.get("name") or "").strip()
-    age = (p.get("age") or "").strip()
-    email = (p.get("email") or "").strip().lower()
-    password = p.get("password") or ""
-    confirm = p.get("confirm") or ""
+    name = str(p.get("name") or "").strip()
+    age = str(p.get("age") or "").strip()
+    email = str(p.get("email") or "").strip().lower()
+    password = str(p.get("password") or "")
+    confirm = str(p.get("confirm") or "")
 
     if len(name) < 2:
         return _json_error("Please enter your full name.")
@@ -211,8 +217,8 @@ def api_signup():
 @app.route("/api/login", methods=["POST"])
 def api_login():
     p = request.get_json(silent=True) or {}
-    email = (p.get("email") or "").strip().lower()
-    password = p.get("password") or ""
+    email = str(p.get("email") or "").strip().lower()
+    password = str(p.get("password") or "")
 
     if not EMAIL_RE.match(email):
         return _json_error("Please enter a valid email address.")
@@ -255,6 +261,28 @@ def api_status():
 # ==========================================================================
 # bookings API
 # ==========================================================================
+@app.route("/api/packages")
+def api_packages():
+    rows = database.get_db().execute(
+        "SELECT * FROM packages ORDER BY price_per_person ASC"
+    ).fetchall()
+    return jsonify({"ok": True, "packages": [dict(r) for r in rows]})
+
+
+@app.route("/api/bookings/me")
+def api_my_bookings():
+    user = _require_user()
+    if user is None:
+        return _json_error("Please log in first.", 401)
+    rows = database.get_db().execute(
+        """SELECT b.*, p.name AS package_name, p.location, p.duration, p.emoji
+             FROM bookings b JOIN packages p ON p.id = b.package_id
+            WHERE b.user_id = ? ORDER BY b.created_at DESC""",
+        (user["id"],),
+    ).fetchall()
+    return jsonify({"ok": True, "bookings": [dict(r) for r in rows]})
+
+
 @app.route("/api/bookings", methods=["POST"])
 def api_create_booking():
     user = _require_user()
@@ -263,7 +291,7 @@ def api_create_booking():
 
     p = request.get_json(silent=True) or {}
     package_id = p.get("package_id")
-    travel_date = (p.get("travel_date") or "").strip()
+    travel_date = str(p.get("travel_date") or "").strip()
     try:
         males = max(0, int(p.get("males") or 0))
         females = max(0, int(p.get("females") or 0))
@@ -382,17 +410,17 @@ def api_admin_add_package():
         return err
 
     p = request.get_json(silent=True) or {}
-    name = (p.get("name") or "").strip()
-    location = (p.get("location") or "").strip()
-    country = (p.get("country") or "India").strip() or "India"
-    duration = (p.get("duration") or "").strip()
+    name = str(p.get("name") or "").strip()
+    location = str(p.get("location") or "").strip()
+    country = str(p.get("country") or "India").strip() or "India"
+    duration = str(p.get("duration") or "").strip()
     try:
         price = int(p.get("price") or 0)
     except (TypeError, ValueError):
         return _json_error("Price must be a number.")
-    description = (p.get("description") or "").strip()
-    emoji = (p.get("emoji") or "🧳").strip() or "🧳"
-    best_time = (p.get("best_time") or "").strip()
+    description = str(p.get("description") or "").strip()
+    emoji = str(p.get("emoji") or "🧳").strip() or "🧳"
+    best_time = str(p.get("best_time") or "").strip()
 
     if not name or not location or not duration:
         return _json_error("Name, destination and duration are required.")
@@ -458,7 +486,7 @@ def api_admin_bookings():
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
     p = request.get_json(silent=True) or {}
-    message = p.get("message") or ""
+    message = str(p.get("message") or "")[:800]
     result = chatbot.respond(message, user=g.user, db=database.get_db())
     result["ok"] = True
     result["who"] = (g.user["name"].split()[0] if g.user else None)
